@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Avaliações — ListaPanel</title>
+
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/menu.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div class="space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-title-sm font-bold text-heading">Avaliações</h1>
+          <p class="mt-1 text-sm text-muted">Modere as avaliações e comentários dos anúncios.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="avg-badge" class="inline-flex items-center gap-1.5 rounded-full bg-warning-50 px-3 py-1.5 text-sm font-semibold text-warning-700 dark:bg-warning-500/15 dark:text-warning-400"></span>
+        </div>
+      </div>
+
+      <section class="surface-card rounded-2xl border shadow-theme-sm">
+        <header class="flex items-center justify-between gap-3 border-b border-themed px-5 py-4 md:px-6">
+          <div>
+            <h3 class="text-base font-semibold text-heading">Todas as avaliações</h3>
+            <p class="mt-0.5 text-xs text-muted">Filtre por status ou nota e pesquise por anúncio</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="search" placeholder="Buscar anúncio..." class="h-9 w-44 rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 dark:bg-gray-900" />
+            <select id="status-filter" class="surface-card h-9 rounded-lg border border-themed bg-card-bg px-3 text-sm text-body outline-none focus:border-brand-300">
+              <option value="">Todos</option>
+              <option>Publicada</option>
+              <option>Pendente</option>
+              <option>Rejeitada</option>
+            </select>
+          </div>
+        </header>
+        <div class="overflow-x-auto p-5 md:p-6">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-themed text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th class="w-12 py-3"><input type="checkbox" id="select-all" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></th>
+                <th class="py-3 pr-4 font-medium">Anúncio</th>
+                <th class="py-3 pr-4 font-medium">Avaliador</th>
+                <th class="py-3 pr-4 font-medium">Nota</th>
+                <th class="py-3 pr-4 font-medium">Comentário</th>
+                <th class="py-3 pr-4 font-medium">Status</th>
+                <th class="py-3 pr-4 font-medium">Data</th>
+                <th class="py-3 pr-4 text-right font-medium">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-themed"></tbody>
+          </table>
+        </div>
+        <footer class="border-t border-themed px-5 py-3 text-xs text-muted md:px-6">
+          Mostrando <span id="row-count">0</span> avaliações
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js"></script>
+  <script>
+    const ROWS = [
+      { id: '1', ad: 'Apartamento 2 quartos — Moema', member: 'Carlos Drummond', initials: 'CD', rating: 5, comment: 'Anúncio muito bem descrito, fotos de qualidade. Recomendo!', status: 'Publicada', date: '24/06/2026' },
+      { id: '2', ad: 'Honda Civic 2022 — 45.000 km', member: 'Juliana Martins', initials: 'JM', rating: 4, comment: 'Carro conforme anunciado. Vendedor atencioso.', status: 'Publicada', date: '23/06/2026' },
+      { id: '3', ad: 'iPhone 14 Pro Max 256GB', member: 'Roberto Gomes', initials: 'RG', rating: 2, comment: 'Produto estava com pequeno risco não mencionado.', status: 'Pendente', date: '22/06/2026' },
+      { id: '4', ad: 'Designer Freelancer — UX/UI', member: 'Patrícia Nunes', initials: 'PN', rating: 5, comment: 'Excelente profissional, entrega rápida e qualidade top.', status: 'Publicada', date: '21/06/2026' },
+      { id: '5', ad: 'Vaga Analista de Marketing Jr.', member: 'André Costa', initials: 'AC', rating: 3, comment: 'Requisitos ok, mas salário abaixo do mercado.', status: 'Publicada', date: '20/06/2026' },
+      { id: '6', ad: 'Casa com piscina — Alphaville', member: 'Isabela Torres', initials: 'IT', rating: 5, comment: 'Imóvel impecável, condiz com as fotos. Proprietário super prestativo.', status: 'Publicada', date: '19/06/2026' },
+      { id: '7', ad: 'Notebook Dell XPS 13', member: 'Marcos Vinícius', initials: 'MV', rating: 1, comment: 'Produto diferente do anunciado. Péssima experiência.', status: 'Pendente', date: '18/06/2026' },
+      { id: '8', ad: 'Aulas de inglês online', member: 'Letícia Campos', initials: 'LC', rating: 4, comment: 'Aulas dinâmicas e professor preparado.', status: 'Publicada', date: '17/06/2026' },
+      { id: '9', ad: 'Chevrolet Onix 2021', member: 'Felipe Souza', initials: 'FS', rating: 5, comment: 'Carro em perfeito estado, negociação tranquila.', status: 'Publicada', date: '16/06/2026' },
+      { id: '10', ad: 'Sofá 3 lugares — couro legítimo', member: 'Amanda Borges', initials: 'AB', rating: 2, comment: 'Comentário inadequado removido pela moderação.', status: 'Rejeitada', date: '10/06/2026' },
+    ];
+
+    function stars(n) {
+      return Array.from({ length: 5 }, (_, i) =>
+        `<span class="${i < n ? 'text-warning-500' : 'text-gray-300 dark:text-gray-700'}">${icon('star', { size: 14 })}</span>`
+      ).join('');
+    }
+
+    function statusClass(s) {
+      if (s === 'Publicada') return 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-500';
+      if (s === 'Pendente') return 'bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-500';
+      return 'bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500';
+    }
+
+    const avg = (ROWS.reduce((a, r) => a + r.rating, 0) / ROWS.length).toFixed(1);
+    document.getElementById('avg-badge').innerHTML = icon('star', { size: 14 }) + ` Nota média: ${avg}`;
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const sf = document.getElementById('status-filter').value;
+      const filtered = ROWS.filter((r) => (!q || r.ad.toLowerCase().includes(q) || r.member.toLowerCase().includes(q)) && (!sf || r.status === sf));
+      document.getElementById('rows').innerHTML = filtered.length ? filtered.map((r) => `
+        <tr class="text-body">
+          <td class="py-3"><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></td>
+          <td class="py-3 pr-4 max-w-[180px] truncate font-medium text-heading">${r.ad}</td>
+          <td class="py-3 pr-4">
+            <div class="flex items-center gap-2">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[10px] font-semibold text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">${r.initials}</span>
+              <span class="text-sm">${r.member}</span>
+            </div>
+          </td>
+          <td class="py-3 pr-4"><div class="flex items-center gap-0.5">${stars(r.rating)}</div></td>
+          <td class="py-3 pr-4 max-w-xs text-xs text-muted truncate">${r.comment}</td>
+          <td class="py-3 pr-4"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(r.status)}">${r.status}</span></td>
+          <td class="py-3 pr-4 text-muted">${r.date}</td>
+          <td class="py-3 pr-4">
+            <div class="flex items-center justify-end gap-1">
+              <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800" title="Aprovar" onclick="notifySuccess('Avaliação aprovada!')">${icon('check', { size: 16 })}</button>
+              <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('eye', { size: 16 })}</button>
+              <button class="rounded-md p-1.5 text-muted hover:bg-error-50 hover:text-error-600 dark:hover:bg-error-500/15">${icon('trash', { size: 16 })}</button>
+            </div>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="8" class="py-8 text-center text-sm text-muted">Nenhuma avaliação encontrada.</td></tr>';
+      document.getElementById('row-count').textContent = filtered.length;
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('status-filter').addEventListener('change', render);
+    document.getElementById('select-all').addEventListener('change', function() {
+      document.querySelectorAll('#rows input[type=checkbox]').forEach(cb => cb.checked = this.checked);
+    });
+    render();
+  </script>
+</body>
+</html>

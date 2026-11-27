@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Anúncios — ListaPanel</title>
+
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/menu.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div class="space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-title-sm font-bold text-heading">Anúncios</h1>
+          <p class="mt-1 text-sm text-muted">Gerencie todos os anúncios publicados no diretório.</p>
+        </div>
+        <button class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600" onclick="notifySuccess('Funcionalidade disponível em breve!')">
+          <span id="btn-add-icon"></span> Novo anúncio
+        </button>
+      </div>
+
+      <section class="surface-card rounded-2xl border shadow-theme-sm">
+        <header class="flex items-center justify-between gap-3 border-b border-themed px-5 py-4 md:px-6">
+          <div>
+            <h3 class="text-base font-semibold text-heading">Todos os anúncios</h3>
+            <p class="mt-0.5 text-xs text-muted">Filtre por status ou pesquise por título</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="search" placeholder="Buscar..." class="h-9 w-44 rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 dark:bg-gray-900" />
+            <select id="status-filter" class="surface-card h-9 rounded-lg border border-themed bg-card-bg px-3 text-sm text-body outline-none focus:border-brand-300">
+              <option value="">Todos</option>
+              <option>Ativo</option>
+              <option>Pendente</option>
+              <option>Expirado</option>
+              <option>Recusado</option>
+            </select>
+          </div>
+        </header>
+        <div class="overflow-x-auto p-5 md:p-6">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-themed text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th class="w-12 py-3"><input type="checkbox" id="select-all" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></th>
+                <th class="py-3 pr-4 font-medium">Título</th>
+                <th class="py-3 pr-4 font-medium">Categoria</th>
+                <th class="py-3 pr-4 font-medium">Membro</th>
+                <th class="py-3 pr-4 font-medium">Plano</th>
+                <th class="py-3 pr-4 font-medium">Status</th>
+                <th class="py-3 pr-4 font-medium">Publicado em</th>
+                <th class="py-3 pr-4 text-right font-medium">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-themed"></tbody>
+          </table>
+        </div>
+        <footer class="border-t border-themed px-5 py-3 text-xs text-muted md:px-6">
+          Mostrando <span id="row-count">0</span> anúncios
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.getElementById('btn-add-icon').innerHTML = icon('plus', { size: 16, strokeWidth: 2.5 });
+
+    const ROWS = [
+      { id: '1', title: 'Apartamento 2 quartos — Moema, SP', category: 'Imóveis', member: 'Marina Costa', plan: 'Pro', status: 'Ativo', date: '20/06/2026' },
+      { id: '2', title: 'Honda Civic 2022 — 45.000 km, cinza', category: 'Veículos', member: 'Lucas Pereira', plan: 'Grátis', status: 'Pendente', date: '21/06/2026' },
+      { id: '3', title: 'iPhone 14 Pro Max 256GB — Preto', category: 'Eletrônicos', member: 'Aline Souza', plan: 'Pro', status: 'Ativo', date: '18/06/2026' },
+      { id: '4', title: 'Designer Freelancer — UX/UI Digital', category: 'Serviços', member: 'Rafael Lima', plan: 'Básico', status: 'Expirado', date: '01/05/2026' },
+      { id: '5', title: 'Vaga Analista de Marketing Jr.', category: 'Empregos', member: 'Bianca Rocha', plan: 'Pro', status: 'Ativo', date: '22/06/2026' },
+      { id: '6', title: 'Casa com piscina — Alphaville', category: 'Imóveis', member: 'Pedro Alves', plan: 'Pro', status: 'Ativo', date: '17/06/2026' },
+      { id: '7', title: 'Notebook Dell XPS 13 — i7, 16GB', category: 'Eletrônicos', member: 'Carla Mendes', plan: 'Básico', status: 'Pendente', date: '23/06/2026' },
+      { id: '8', title: 'Aulas de inglês online — avançado', category: 'Serviços', member: 'Tiago Ferreira', plan: 'Grátis', status: 'Ativo', date: '19/06/2026' },
+      { id: '9', title: 'Chevrolet Onix 2021 — completo', category: 'Veículos', member: 'Renata Oliveira', plan: 'Pro', status: 'Ativo', date: '16/06/2026' },
+      { id: '10', title: 'Sofá 3 lugares — couro legítimo', category: 'Móveis', member: 'Gustavo Santos', plan: 'Grátis', status: 'Recusado', date: '10/06/2026' },
+    ];
+
+    function statusClass(s) {
+      if (s === 'Ativo') return 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-500';
+      if (s === 'Pendente') return 'bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-500';
+      if (s === 'Expirado') return 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
+      return 'bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500';
+    }
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const sf = document.getElementById('status-filter').value;
+      const filtered = ROWS.filter((r) => (!q || r.title.toLowerCase().includes(q) || r.member.toLowerCase().includes(q)) && (!sf || r.status === sf));
+      document.getElementById('rows').innerHTML = filtered.length ? filtered.map((r) => `
+        <tr class="text-body">
+          <td class="py-3"><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></td>
+          <td class="py-3 pr-4 font-mono text-xs text-muted">#${r.id.padStart(5, '0')}</td>
+          <td class="py-3 pr-4 font-medium text-heading max-w-xs truncate">${r.title}</td>
+          <td class="py-3 pr-4 text-muted">${r.category}</td>
+          <td class="py-3 pr-4">${r.member}</td>
+          <td class="py-3 pr-4"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400">${r.plan}</span></td>
+          <td class="py-3 pr-4"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(r.status)}">${r.status}</span></td>
+          <td class="py-3 pr-4 text-muted">${r.date}</td>
+          <td class="py-3 pr-4">
+            <div class="flex items-center justify-end gap-1">
+              <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('eye', { size: 16 })}</button>
+              <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('edit', { size: 16 })}</button>
+              <button class="rounded-md p-1.5 text-muted hover:bg-error-50 hover:text-error-600 dark:hover:bg-error-500/15">${icon('trash', { size: 16 })}</button>
+            </div>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="9" class="py-8 text-center text-sm text-muted">Nenhum anúncio encontrado.</td></tr>';
+      document.getElementById('row-count').textContent = filtered.length;
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('status-filter').addEventListener('change', render);
+    document.getElementById('select-all').addEventListener('change', function() {
+      document.querySelectorAll('#rows input[type=checkbox]').forEach(cb => cb.checked = this.checked);
+    });
+    render();
+  </script>
+</body>
+</html>
